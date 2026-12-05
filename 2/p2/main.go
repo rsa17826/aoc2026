@@ -12,7 +12,7 @@ type ByRainbow []byte
 func (a ByRainbow) Len() int      { return len(a) }
 func (a ByRainbow) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
 
-var textOrder = map[byte]int{114: 6, 111: 5, 121: 4, 103: 3, 98: 2, 118: 1}
+var textOrder = map[byte]int{114: 0, 111: 5, 121: 4, 103: 3, 98: 2, 118: 1}
 
 func (a ByRainbow) Less(i, j int) bool { return textOrder[a[i]] < textOrder[a[j]] }
 func main() {
@@ -29,7 +29,7 @@ func main() {
 	totalDist := 0
 	for i, c := range text {
 		if c == 10 {
-			break
+			continue
 		}
 		lastDist := totalDist
 		for {
