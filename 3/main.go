@@ -17,21 +17,38 @@ func main() {
 	p.Log(text)
 
 	split := strings.Split(text, "\n")
-	xsize := len(split[0])
-	ysize := len(split) - 1
-	p.Log(xsize, ysize)
-	textMap := [][]int{}
-	ii := 0
-	for i, c := range input {
-		if c == 10 {
-			ii += 1
+	size := len(split[0])
+	text = strings.ReplaceAll(text, "\n", "")
+	p.Log(size, text)
+	// bt := []byte(text)
+	// p.Log(len(bt))
+	// bt[25] = byte(153)
+	// text = string(bt)
+	// p.Log(text)
+	for i := range size - 1 {
+		for ii := range size - i - 1 {
+			ii++
+			p.Log(
+				"\n\n\n", string(text[i]),
+				string(text[i+ii]), "\n",
+				string(text[i+(ii*size)]),
+				string(text[i+(ii*size)+ii]))
+			if text[i] != 35 {
+				continue
+			}
+			if text[i+ii] != 35 {
+				continue
+			}
+			if text[i+(ii*size)] != 35 {
+				continue
+			}
+			if text[i+(ii*size)+ii] != 35 {
+				continue
+			}
+			p.Warn("suyc")
+			p.Log(i, ii)
 		}
-		p.Log(c)
-		if c == 35 {
-			textMap[ii][i] = 1
-		} else {
-			textMap[ii][i] = 0
-		}
+		p.Log("LOOPING")
 	}
-	p.Log("totalDist", textMap)
+	// p.Log("OUT", textMap)
 }
