@@ -13,13 +13,20 @@ func main() {
 		panic(err)
 	}
 	text := string(input)
-	text = "roygbv\n"
-	textMap = map[rune]int{114: 6, 111: 5, 121: 4, 103: 3, 98: 2, 118: 1}
+	// text = "roygbv\n"
+	textMap := map[int]rune{0: 114, 1: 111, 2: 121, 3: 103, 4: 98, 5: 118}
+	totalDist := 0
 	for i, c := range text {
-		p.Log(i, c)
 		if c == 10 {
 			break
 		}
+		for {
+			totalDist += 1
+			if textMap[totalDist%6] == c {
+				break
+			}
+		}
+		p.Log(i, c, totalDist, string(c))
 	}
-	p.Log(text)
+	p.Log(totalDist)
 }
