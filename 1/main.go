@@ -32,7 +32,7 @@ func main() {
 		i := int(_i)
 		for ii := range 3 {
 			if i > max[ii] {
-				max[ii] = count[_i]
+				max[ii] = i
 				break
 			}
 		}
