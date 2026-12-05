@@ -25,30 +25,35 @@ func main() {
 	// bt[25] = byte(153)
 	// text = string(bt)
 	// p.Log(text)
-	for i := range size - 1 {
-		for ii := range size - i - 1 {
-			ii++
-			p.Log(
-				"\n\n\n", string(text[i]),
-				string(text[i+ii]), "\n",
-				string(text[i+(ii*size)]),
-				string(text[i+(ii*size)+ii]))
-			if text[i] != 35 {
-				continue
+	wins := 0
+	for y := range size - 1 {
+		for i := range size - 1 {
+			for ii := range size - 1 - max(y, i) {
+				ii += 1
+				// p.Log(
+				// 	"\n\n\n", string(text[i+y*size]),
+				// 	string(text[(i+y*size)+ii]), "\n",
+				// 	string(text[(i+y*size)+(ii*size)]),
+				// 	string(text[(i+y*size)+(ii*size)+ii]))
+				if text[i+y*size] != 35 {
+					continue
+				}
+				if text[(i+y*size)+ii] != 35 {
+					continue
+				}
+				if text[(i+y*size)+(ii*size)] != 35 {
+					continue
+				}
+				if text[(i+y*size)+(ii*size)+ii] != 35 {
+					continue
+				}
+				wins += 1
+				p.Warn("suyc")
+				p.Log(i, ii)
 			}
-			if text[i+ii] != 35 {
-				continue
-			}
-			if text[i+(ii*size)] != 35 {
-				continue
-			}
-			if text[i+(ii*size)+ii] != 35 {
-				continue
-			}
-			p.Warn("suyc")
-			p.Log(i, ii)
+			p.Log("LOOPING")
 		}
-		p.Log("LOOPING")
+		p.Log("Y LOOPING")
 	}
-	// p.Log("OUT", textMap)
+	p.Log("OUT", wins)
 }
