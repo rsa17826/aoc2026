@@ -36,51 +36,25 @@ func main() {
 			if !mm.istree() {
 				continue
 			}
-			for ii := range size - 1 - max(y, x) {
-				ii += 1
-				iix := ii
-				iiy := 0
-				p.Log(ii, iix, iiy, "II")
-				// p.Log(
-				// 	"\n\n\n", string(text[i+y*size]),
-				// 	string(text[(i+y*size)+ii]), "\n",
-				// 	string(text[(i+y*size)+(ii*size)]),
-				// 	string(text[(i+y*size)+(ii*size)+ii]))
-				// base
-				// if text[(i+y*size)+ii] == 35 {
-				// 	if text[(i+y*size)+(ii*size)] == 35 {
-				// 		if text[(i+y*size)+(ii*size)+ii] == 35 {
-				// 			wins += 1
-				// 			p.Warn("suyc")
-				// 			p.Log(i, ii)
-				// 		}
-				// 	}
-				// }
-			}
 			for tempsize := range size - y {
 				for iix := range tempsize - 1 {
-					mm.moveabs(x, y)
-					mm.save()
+					if err := mm.moveabs(x, y); err != nil {
+						panic(err)
+					}
 					iix++
 					iiy := tempsize - iix
-					if y+iiy > size || x+iix > size || iix <= 0 || iiy <= 0 {
-						continue
-					}
 					if mm.move(iix, iiy) != nil {
-						mm.restore()
 						continue
 					}
 					// dr
 					if mm.istree() {
 						// dr dl
 						if mm.move(-iiy, iix) != nil {
-							mm.restore()
 							continue
 						}
 						if mm.istree() {
 							// dr dl ul
 							if mm.move(-iix, -iiy) != nil {
-								mm.restore()
 								continue
 							}
 							if mm.istree() {
@@ -89,7 +63,6 @@ func main() {
 							}
 						}
 					}
-					mm.restore()
 				}
 			}
 			p.Log("LOOPING")
