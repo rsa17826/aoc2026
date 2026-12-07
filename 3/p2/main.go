@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"strings"
 
@@ -26,9 +27,10 @@ func main() {
 	// text = string(bt)
 	// p.Log(text)
 	wins := 0
+	mm := Map{Pos{0, 0}, text, size}
 	for y := range size - 1 {
 		for x := range size - 1 {
-			if text[x+y*size] != 35 {
+			if !mm.istree() {
 				continue
 			}
 			for ii := range size - 1 - max(y, x) {
@@ -59,7 +61,7 @@ func main() {
 					if y+iiy > size || x+iix > size || iix <= 0 || iiy <= 0 {
 						continue
 					}
-					uniquePos := []int{x + y*size, (x + (y+iiy)*size) + iix, (x + (y+iiy+iix)*size) + iix - iiy, (x + (y+iiy+iix-iiy)*size) + iix - iiy - iix}
+
 					// if
 					// dr
 					if text[(x+(y+iiy)*size)+iix] == 35 {
@@ -80,7 +82,6 @@ func main() {
 							}
 							if text[(x+(y+iiy+iix-iiy)*size)+iix-iiy-iix] == 35 {
 								wins += 1
-								p.Log(uniquePos)
 								p.Warn("suyc")
 							}
 						}
@@ -107,6 +108,25 @@ type Map struct {
 func (m Map) istree() bool {
 	return m.text[m.pos.x+m.pos.y*m.size] == 35
 }
-func (m Map) move(x, y int) bool {
-	return m.text[m.pos.x+m.pos.y*m.size] == 35
+func (m Map) move(x, y int) error {
+	if m.pos.x+x < 0 || m.pos.x+x > m.size {
+		return fmt.Errorf("x oob")
+	}
+	if m.pos.y+y < 0 || m.pos.y+y > m.size {
+		return fmt.Errorf("y oob")
+	}
+	m.pos.x += x
+	m.pos.y += y
+	return nil
+}
+func (m Map) moveabs(x, y int) error {
+	if x < 0 || x > m.size {
+		return fmt.Errorf("x oob")
+	}
+	if y < 0 || y > m.size {
+		return fmt.Errorf("y oob")
+	}
+	m.pos.x = x
+	m.pos.y = y
+	return nil
 }
