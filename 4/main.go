@@ -11,11 +11,19 @@ var p = pp.New()
 func main() {
 	target := "??bg?v??"
 	u := uniq(target)
-	for i := range target {
-		for ii, c := range u {
-			p.Log(u, i, ii, c)
-			p.Log(matches("", target))
+	teststr := make([]rune, 0)
+	for i := range len(target) {
+		teststr = append(teststr, rune(0))
+		ii := 0
+		for ii < i*len(u) {
+			charpos := ii / len(u)
+			char := u[(ii/(charpos+1))%len(u)]
+			teststr[charpos] = char
+			ii += 1
+			p.Log(string(teststr))
 		}
+		p.Warn(string(teststr))
+		// p.Log(matches(string(teststr), target))
 	}
 
 	// dirs, err := os.ReadDir("./inputs/")
@@ -60,7 +68,7 @@ func matches(x, y string) bool {
 	}
 	return x[0:len(y)] == string(newstr)
 }
-func uniq(x string) string {
+func uniq(x string) []rune {
 	newstr := make([]rune, 0)
 	for _, c := range x {
 		if !strings.Contains(string(newstr), string(c)) {
@@ -70,5 +78,5 @@ func uniq(x string) string {
 			newstr = append(newstr, c)
 		}
 	}
-	return string(newstr)
+	return newstr
 }
