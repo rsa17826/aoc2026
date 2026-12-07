@@ -27,9 +27,12 @@ func main() {
 	// text = string(bt)
 	// p.Log(text)
 	wins := 0
-	mm := Map{Pos{0, 0}, text, size}
+	mm := Map{Pos{0, 0}, Pos{0, 0}, text, size}
 	for y := range size - 1 {
 		for x := range size - 1 {
+			if err := mm.moveabs(x, y); err != nil {
+				panic(err)
+			}
 			if !mm.istree() {
 				continue
 			}
@@ -56,36 +59,37 @@ func main() {
 			}
 			for tempsize := range size - y {
 				for iix := range tempsize - 1 {
+					mm.moveabs(x, y)
+					mm.save()
 					iix++
 					iiy := tempsize - iix
 					if y+iiy > size || x+iix > size || iix <= 0 || iiy <= 0 {
 						continue
 					}
-
-					// if
+					if mm.move(iix, iiy) != nil {
+						mm.restore()
+						continue
+					}
 					// dr
-					if text[(x+(y+iiy)*size)+iix] == 35 {
+					if mm.istree() {
 						// dr dl
-						lastPos := ((x + (y+iiy+iix)*size) + iix) / size
-						newPos := ((x + (y+iiy+iix)*size) + iix - iiy) / size
-						if newPos < lastPos {
-							p.Error("wrapped")
+						if mm.move(-iiy, iix) != nil {
+							mm.restore()
 							continue
 						}
-						if text[(x+(y+iiy+iix)*size)+iix-iiy] == 35 {
+						if mm.istree() {
 							// dr dl ul
-							lastPos := ((x + (y+iiy+iix-iiy)*size) + iix) / size
-							newPos := ((x + (y+iiy+iix-iiy)*size) + iix - iiy - iix) / size
-							if newPos < lastPos {
-								p.Error("wrapped 2")
+							if mm.move(-iix, -iiy) != nil {
+								mm.restore()
 								continue
 							}
-							if text[(x+(y+iiy+iix-iiy)*size)+iix-iiy-iix] == 35 {
+							if mm.istree() {
 								wins += 1
 								p.Warn("suyc")
 							}
 						}
 					}
+					mm.restore()
 				}
 			}
 			p.Log("LOOPING")
@@ -100,15 +104,16 @@ type Pos struct {
 	y int
 }
 type Map struct {
-	pos  Pos
-	text string
-	size int
+	pos      Pos
+	savedPos Pos
+	text     string
+	size     int
 }
 
-func (m Map) istree() bool {
+func (m *Map) istree() bool {
 	return m.text[m.pos.x+m.pos.y*m.size] == 35
 }
-func (m Map) move(x, y int) error {
+func (m *Map) move(x, y int) error {
 	if m.pos.x+x < 0 || m.pos.x+x > m.size {
 		return fmt.Errorf("x oob")
 	}
@@ -119,7 +124,7 @@ func (m Map) move(x, y int) error {
 	m.pos.y += y
 	return nil
 }
-func (m Map) moveabs(x, y int) error {
+func (m *Map) moveabs(x, y int) error {
 	if x < 0 || x > m.size {
 		return fmt.Errorf("x oob")
 	}
@@ -129,4 +134,10 @@ func (m Map) moveabs(x, y int) error {
 	m.pos.x = x
 	m.pos.y = y
 	return nil
+}
+func (m *Map) save() {
+	m.savedPos = Pos{m.pos.x, m.pos.y}
+}
+func (m *Map) restore() {
+	m.pos = Pos{m.savedPos.x, m.savedPos.y}
 }

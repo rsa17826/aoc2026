@@ -1,3 +1,4 @@
 .direnv
 *.7z
 *.zip
+**/__debug_bin*
