@@ -15,25 +15,37 @@ func main() {
 
 	text, _ := os.ReadFile("./input")
 	target := strings.ReplaceAll(string(text), "\n", "")
+	// target := "rro??"
 	bestStr := ""
 	// u := uniq(target)
 	u := []rune{'r', 'o', 'y', 'g', 'b', 'v'}
-	for maxCheckSize := range len(target) {
+	start := 0
+	for maxCheckSize := range len(target) - start {
+		maxCheckSize += start
 		teststr := make([]rune, maxCheckSize)
 		for idxToChange := range maxCheckSize {
 			teststr[idxToChange] = u[0]
 		}
 		p.Debug(maxCheckSize)
-		for idxToChange := range maxCheckSize {
+		var test func(int)
+		test = func(idxToChange int) {
 			for _, c := range u {
 				teststr[idxToChange] = c
-				if matches(string(teststr), target) {
+				m := matches(teststr, target)
+				if m == 1 {
 					price += len(teststr)
 					bestStr = string(teststr)
 					p.Success(price, bestStr, len(bestStr), target)
 					os.Exit(0)
 				}
+				if idxToChange > 0 {
+					test(idxToChange - 1)
+				}
 			}
+		}
+		for idxToChange := range maxCheckSize {
+			idxToChange = maxCheckSize - idxToChange - 1
+			test(idxToChange)
 		}
 		// teststr = append(teststr, rune(0))
 		// ii := 0
@@ -73,22 +85,15 @@ func main() {
 	// }
 	// p.Success(squareCount("../input"))
 }
-func matches(x, y string) bool {
-	for {
-		if len(x) >= len(y) {
-			break
-		}
-		x += x
-	}
-	newstr := make([]byte, 0)
+func matches(x []rune, y string) int {
 	for i, c := range y {
-		if c == 63 {
-			newstr = append(newstr, x[i])
-		} else {
-			newstr = append(newstr, y[i])
+		if c != 63 {
+			if x[i%len(x)] != c {
+				return 0
+			}
 		}
 	}
-	return x[0:len(y)] == string(newstr)
+	return 1
 }
 func uniq(x string) []rune {
 	newstr := make([]rune, 0)
