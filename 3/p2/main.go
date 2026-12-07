@@ -27,11 +27,11 @@ func main() {
 	// p.Log(text)
 	wins := 0
 	for y := range size - 1 {
-		for i := range size - 1 {
-			if text[i+y*size] != 35 {
+		for x := range size - 1 {
+			if text[x+y*size] != 35 {
 				continue
 			}
-			for ii := range size - 1 - max(y, i) {
+			for ii := range size - 1 - max(y, x) {
 				ii += 1
 				iix := ii
 				iiy := 0
@@ -42,30 +42,45 @@ func main() {
 				// 	string(text[(i+y*size)+(ii*size)]),
 				// 	string(text[(i+y*size)+(ii*size)+ii]))
 				// base
-				if text[(i+y*size)+ii] == 35 {
-					if text[(i+y*size)+(ii*size)] == 35 {
-						if text[(i+y*size)+(ii*size)+ii] == 35 {
-							wins += 1
-							p.Warn("suyc")
-							p.Log(i, ii)
-						}
-					}
-				}
+				// if text[(i+y*size)+ii] == 35 {
+				// 	if text[(i+y*size)+(ii*size)] == 35 {
+				// 		if text[(i+y*size)+(ii*size)+ii] == 35 {
+				// 			wins += 1
+				// 			p.Warn("suyc")
+				// 			p.Log(i, ii)
+				// 		}
+				// 	}
+				// }
 			}
 			for tempsize := range size - y {
 				for iix := range tempsize - 1 {
 					iix++
 					iiy := tempsize - iix
-					if y+iiy > size || i+iix > size || iix <= 0 || iiy <= 0 {
+					if y+iiy > size || x+iix > size || iix <= 0 || iiy <= 0 {
 						continue
 					}
+					uniquePos := []int{x + y*size, (x + (y+iiy)*size) + iix, (x + (y+iiy+iix)*size) + iix - iiy, (x + (y+iiy+iix-iiy)*size) + iix - iiy - iix}
+					// if
 					// dr
-					if text[(i+(y+iiy)*size)+iix] == 35 {
+					if text[(x+(y+iiy)*size)+iix] == 35 {
 						// dr dl
-						if text[(i+(y+iiy+iix)*size)+iix-iiy] == 35 {
+						lastPos := ((x + (y+iiy+iix)*size) + iix) / size
+						newPos := ((x + (y+iiy+iix)*size) + iix - iiy) / size
+						if newPos < lastPos {
+							p.Error("wrapped")
+							continue
+						}
+						if text[(x+(y+iiy+iix)*size)+iix-iiy] == 35 {
 							// dr dl ul
-							if text[(i+(y+iiy+iix-iiy)*size)+iix-iiy-iix] == 35 {
+							lastPos := ((x + (y+iiy+iix-iiy)*size) + iix) / size
+							newPos := ((x + (y+iiy+iix-iiy)*size) + iix - iiy - iix) / size
+							if newPos < lastPos {
+								p.Error("wrapped 2")
+								continue
+							}
+							if text[(x+(y+iiy+iix-iiy)*size)+iix-iiy-iix] == 35 {
 								wins += 1
+								p.Log(uniquePos)
 								p.Warn("suyc")
 							}
 						}
@@ -78,3 +93,4 @@ func main() {
 	}
 	p.Log("OUT", wins)
 }
+func getpos
