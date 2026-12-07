@@ -93,4 +93,20 @@ func main() {
 	}
 	p.Log("OUT", wins)
 }
-func getpos
+
+type Pos struct {
+	x int
+	y int
+}
+type Map struct {
+	pos  Pos
+	text string
+	size int
+}
+
+func (m Map) istree() bool {
+	return m.text[m.pos.x+m.pos.y*m.size] == 35
+}
+func (m Map) move(x, y int) bool {
+	return m.text[m.pos.x+m.pos.y*m.size] == 35
+}
