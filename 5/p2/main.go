@@ -81,22 +81,29 @@ func main() {
 	test = func(M Microwave) {
 		// all := []string{"*7", "9"}
 		all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
-		for len(all) != 0 {
+		foundAMatch := true
+		for {
+			if !foundAMatch {
+				break
+			}
+			all = []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+			foundAMatch = false
 			for i = 0; i < len(all); i++ {
 				inst := all[i]
-				if !M.eval(inst) {
+				lastM := M.val
+				if !M.eval(inst) || slices.Contains(nums, M.val) {
 					all = slices.Delete(all, i, i+1)
 					i--
+					M.val = lastM
 					continue
 				}
+				foundAMatch = true
 				// p.Log(inst, M.val)
-				// time.Sleep(100 * time.Millisecond)
+				// time.Sleep(10 * time.Millisecond)
+				nums = append(nums, M.val)
+				total += M.val
+				p.Log(total)
 				test(Microwave{val: M.val})
-				if !slices.Contains(nums, M.val) {
-					nums = append(nums, M.val)
-					total += M.val
-					p.Log(total)
-				}
 			}
 		}
 	}
