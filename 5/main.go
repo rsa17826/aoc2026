@@ -20,9 +20,16 @@ func (m *Microwave) eval(str string) {
 	p.Log(str)
 	switch str[0] {
 	case 'o':
+		newint, _ := strconv.Atoi(strconv.FormatInt(int64(m.val), 8))
+		m.val = newint
 	case 'b':
+		m.val /= 10
 	case '*':
+		newint, _ := strconv.Atoi(string(str[1]))
+		m.val *= newint
 	case '/':
+		newint, _ := strconv.Atoi(string(str[1]))
+		m.val /= newint
 	default:
 		if len(str) > 1 {
 			switch str[1] {
@@ -55,6 +62,9 @@ func main() {
 	nums := make([]int, 0)
 	M := Microwave{val: 0}
 	for prog := range chooseUpto(all, 3) {
+		if prog[0] == "bksp" {
+			continue
+		}
 		M.reset()
 		p.Warn(prog, all)
 		for _, inst := range prog {
@@ -62,7 +72,11 @@ func main() {
 		}
 		nums = append(nums, M.val)
 	}
-	p.Log(nums, uniq(nums))
+	ii := 0
+	for _, i := range uniq(nums) {
+		ii += i
+	}
+	p.Log(nums, uniq(nums), ii)
 	// text, _ := os.ReadFile("./input")
 	// for target := range strings.SplitSeq(string(text), "\n") {
 	// 	if len(target) == 0 {
