@@ -16,7 +16,7 @@ type Microwave struct {
 	val int
 }
 
-func (m *Microwave) eval(str string) {
+func (m *Microwave) eval(str string) bool {
 	p.Log(str)
 	switch str[0] {
 	case 'o':
@@ -35,7 +35,11 @@ func (m *Microwave) eval(str string) {
 			switch str[1] {
 			case '-':
 				{
-					t := strings.ReplaceAll(fmt.Sprintf("%d", m.val), string(str[0]), string(str[3]))
+					s := fmt.Sprintf("%d", m.val)
+					if !strings.Contains(s, string(str[0])) {
+						return false
+					}
+					t := strings.ReplaceAll(s, string(str[0]), string(str[3]))
 					p.Log(t)
 				}
 			default:
@@ -49,7 +53,9 @@ func (m *Microwave) eval(str string) {
 				m.val = m.val*10 + newint
 			}
 		}
+		return m.val != 0
 	}
+	return false
 }
 
 func (m *Microwave) reset() {
@@ -57,18 +63,22 @@ func (m *Microwave) reset() {
 }
 func main() {
 	// "[0-5]{1-6}",
-	all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+	// all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+	all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
 	// price := 0
 	nums := make([]int, 0)
 	M := Microwave{val: 0}
 	for prog := range chooseUpto(all, 3) {
-		if prog[0] == "bksp" {
+		if prog[0] == "bksp" || prog[0][0] == '*' || prog[0][0] == '/' || prog[0][0] == '+' {
 			continue
 		}
 		M.reset()
 		p.Warn(prog, all)
 		for _, inst := range prog {
-			M.eval(inst)
+			if !M.eval(inst) {
+				continue
+			}
+			p.Log(inst, M.val)
 		}
 		nums = append(nums, M.val)
 	}
