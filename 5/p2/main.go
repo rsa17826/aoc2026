@@ -1,0 +1,207 @@
+package main
+
+import (
+	"fmt"
+	"iter"
+	"slices"
+	"strconv"
+	"strings"
+
+	pp "github.com/rsa17826/gopp"
+)
+
+var p = pp.New()
+
+type Microwave struct {
+	val int
+}
+
+func (m *Microwave) eval(str string) bool {
+	switch str[0] {
+	case 'o':
+		newint, _ := strconv.Atoi(strconv.FormatInt(int64(m.val), 8))
+		m.val = newint
+	case 'b':
+		m.val /= 10
+	case '*':
+		newint, _ := strconv.Atoi(string(str[1]))
+		m.val *= newint
+	case '/':
+		newint, _ := strconv.Atoi(string(str[1]))
+		m.val /= newint
+	default:
+		if len(str) > 1 {
+			switch str[1] {
+			case '-':
+				{
+					s := fmt.Sprintf("%d", m.val)
+					if !strings.Contains(s, string(str[0])) {
+						return false
+					}
+					t := strings.ReplaceAll(s, string(str[0]), string(str[3]))
+					m.val, _ = strconv.Atoi(t)
+				}
+			default:
+				p.Error("not implemented!", str)
+			}
+		} else {
+			if m.val == 0 {
+				m.val, _ = strconv.Atoi(str)
+			} else {
+				newint, _ := strconv.Atoi(str)
+				m.val = m.val*10 + newint
+			}
+		}
+		return m.val != 0
+	}
+	return m.val != 0
+}
+
+func (m *Microwave) reset() {
+	m.val = 0
+}
+func main() {
+	// "[0-5]{1-6}",
+	all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+	// all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
+	// price := 0
+	p.Log(strconv.Atoi(strconv.FormatInt(int64(9), 8)))
+	nums := make([]int, 0)
+	M := Microwave{val: 0}
+	for prog := range chooseUpto(all, 3) {
+		// if prog[0] == "oct" || prog[0] == "bksp" || prog[0][0] == '*' || prog[0][0] == '/' || prog[0][0] == '+' {
+		// 	continue
+		// }
+		M.reset()
+		p.Warn(prog)
+		for _, inst := range prog {
+			if !M.eval(inst) {
+				continue
+			}
+			p.Log(inst, M.val)
+		}
+		p.Plainest(M.val, ": ["+strings.Join(prog, "][")+"]")
+		nums = append(nums, M.val)
+	}
+	ii := 0
+	for _, i := range uniq(nums) {
+		ii += i
+	}
+	p.Success(ii)
+	// text, _ := os.ReadFile("./input")
+	// for target := range strings.SplitSeq(string(text), "\n") {
+	// 	if len(target) == 0 {
+	// 		continue
+	// 	}
+	// 	bestStr := ""
+	// 	u := uniq(target)
+	// 	for _, str := range all {
+	// 		for i, c := range u {
+	// 			str = strings.ReplaceAll(str, fmt.Sprintf("%d", i), string(c))
+	// 		}
+	// 		// teststr = append(teststr, rune(0))
+	// 		// ii := 0
+	// 		// for ii < i*len(u) {
+	// 		// 	charpos := ii / len(u)
+	// 		// 	char := u[(ii/(charpos+1))%len(u)]
+	// 		// 	teststr[charpos] = char
+	// 		// 	ii += 1
+	// 		// 	p.Log(string(teststr))
+	// 		// }
+	// 		// p.Warn(string(teststr))
+	// 		if matches(str, target) {
+	// 			price += len(str)
+	// 			bestStr = str
+	// 			break
+	// 		}
+	// 	}
+	// 	p.Success(price, bestStr, len(bestStr), target)
+}
+
+// dirs, err := os.ReadDir("./inputs/")
+// if err != nil {
+// 	panic(err)
+// }
+// for _, dir := range dirs {
+// 	files, err := os.ReadDir("./inputs/"+ dir.Name())
+// 	if err != nil {
+// 		panic(err)
+// 	}
+// 	targetCount, err := strconv.Atoi(dir.Name())
+// 	if err != nil {
+// 		panic(err)
+// 	}
+// 	for _, file := range files {
+// 		fp := "./inputs/"+ dir.Name() + "/"+ file.Name()
+
+//			if sq := squareCount(fp); sq != targetCount {
+//				p.Error(fp, "got", sq, "wanted", targetCount)
+//				panic(nil)
+//			}
+//		}
+//	}
+//
+// p.Success(squareCount("../input"))
+//
+//	func matches(x, y string) bool {
+//		for {
+//			if len(x) >= len(y) {
+//				break
+//			}
+//			x += x
+//		}
+//		newstr := make([]byte, 0)
+//		for i, c := range y {
+//			if c == 63 {
+//				newstr = append(newstr, x[i])
+//			} else {
+//				newstr = append(newstr, y[i])
+//			}
+//		}
+//		return x[0:len(y)] == string(newstr)
+//	}
+
+func uniq[T comparable](x []T) []T {
+	newlist := make([]T, 0)
+	for _, thing := range x {
+		if !slices.Contains(newlist, thing) {
+			newlist = append(newlist, thing)
+		}
+	}
+	return newlist
+}
+
+func chooseUpto[T any](x []T, count int) iter.Seq[[]T] {
+	return func(yield func([]T) bool) {
+		for i := range count {
+			for arr := range choose(x, i+1) {
+				yield(arr)
+			}
+		}
+	}
+}
+
+func choose[T any](x []T, count int) iter.Seq[[]T] {
+	return func(yield func([]T) bool) {
+		arr := make([]T, count)
+
+		var visit func(int) bool
+		visit = func(i int) bool {
+
+			for _, v := range x {
+				arr[i] = v
+				if i+1 < count {
+					if !visit(i + 1) {
+						return false
+					}
+				}
+				if !yield(arr) {
+					return false
+				}
+			}
+			return true
+		}
+
+		visit(0)
+	}
+}
