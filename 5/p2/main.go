@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	pp "github.com/rsa17826/gopp"
 )
@@ -17,72 +18,85 @@ type Microwave struct {
 }
 
 func (m *Microwave) eval(str string) bool {
-	switch str[0] {
-	case 'o':
-		newint, _ := strconv.Atoi(strconv.FormatInt(int64(m.val), 8))
-		m.val = newint
-	case 'b':
-		m.val /= 10
-	case '*':
-		newint, _ := strconv.Atoi(string(str[1]))
-		m.val *= newint
-	case '/':
-		newint, _ := strconv.Atoi(string(str[1]))
-		m.val /= newint
-	default:
-		if len(str) > 1 {
-			switch str[1] {
-			case '-':
-				{
-					s := fmt.Sprintf("%d", m.val)
-					if !strings.Contains(s, string(str[0])) {
-						return false
+	lastVal := m.val
+	t := func() bool {
+
+		switch str[0] {
+		case 'o':
+			newint, _ := strconv.Atoi(strconv.FormatInt(int64(m.val), 8))
+			m.val = newint
+		case 'b':
+			m.val /= 10
+		case '*':
+			newint, _ := strconv.Atoi(string(str[1]))
+			m.val *= newint
+		case '/':
+			newint, _ := strconv.Atoi(string(str[1]))
+			m.val /= newint
+		default:
+			if len(str) > 1 {
+				switch str[1] {
+				case '-':
+					{
+						s := fmt.Sprintf("%d", m.val)
+						if !strings.Contains(s, string(str[0])) {
+							return false
+						}
+						t := strings.ReplaceAll(s, string(str[0]), string(str[3]))
+						m.val, _ = strconv.Atoi(t)
 					}
-					t := strings.ReplaceAll(s, string(str[0]), string(str[3]))
-					m.val, _ = strconv.Atoi(t)
+				default:
+					p.Error("not implemented!", str)
 				}
-			default:
-				p.Error("not implemented!", str)
-			}
-		} else {
-			if m.val == 0 {
-				m.val, _ = strconv.Atoi(str)
 			} else {
-				newint, _ := strconv.Atoi(str)
-				m.val = m.val*10 + newint
+				if m.val == 0 {
+					m.val, _ = strconv.Atoi(str)
+				} else {
+					newint, _ := strconv.Atoi(str)
+					m.val = m.val*10 + newint
+				}
 			}
+			return m.val != 0 && m.val <= 9999 && m.val != lastVal
 		}
-		return m.val != 0
+		return m.val != 0 && m.val <= 9999 && m.val != lastVal
 	}
-	return m.val != 0
+	tt := t()
+	if !tt {
+		m.val = lastVal
+	}
+	return tt
 }
 
 func (m *Microwave) reset() {
 	m.val = 0
 }
+
 func main() {
 	// "[0-5]{1-6}",
-	all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
 	// all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
 	// price := 0
 	p.Log(strconv.Atoi(strconv.FormatInt(int64(9), 8)))
 	nums := make([]int, 0)
-	M := Microwave{val: 0}
-	for prog := range chooseUpto(all, 3) {
-		// if prog[0] == "oct" || prog[0] == "bksp" || prog[0][0] == '*' || prog[0][0] == '/' || prog[0][0] == '+' {
-		// 	continue
-		// }
-		M.reset()
-		p.Warn(prog)
-		for _, inst := range prog {
-			if !M.eval(inst) {
-				continue
+	var i int
+	var test func(Microwave)
+	test = func(M Microwave) {
+		all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+		for len(all) != 0 {
+			for i = 0; i < len(all); i++ {
+				inst := all[i]
+				if !M.eval(inst) {
+					all = slices.Delete(all, i, i+1)
+					i--
+					continue
+				}
+				p.Log(inst, M.val)
+				time.Sleep(100 * time.Millisecond)
+				test(Microwave{val: M.val})
+				nums = append(nums, M.val)
 			}
-			p.Log(inst, M.val)
 		}
-		p.Plainest(M.val, ": ["+strings.Join(prog, "][")+"]")
-		nums = append(nums, M.val)
 	}
+	test(Microwave{})
 	ii := 0
 	for _, i := range uniq(nums) {
 		ii += i
