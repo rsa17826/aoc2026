@@ -1,24 +1,68 @@
 package main
 
 import (
+	"fmt"
 	"iter"
+	"slices"
+	"strconv"
+	"strings"
 
 	pp "github.com/rsa17826/gopp"
 )
 
 var p = pp.New()
 
+type Microwave struct {
+	val int
+}
+
+func (m *Microwave) eval(str string) {
+	p.Log(str)
+	switch str[0] {
+	case 'o':
+	case 'b':
+	case '*':
+	case '/':
+	default:
+		if len(str) > 1 {
+			switch str[1] {
+			case '-':
+				{
+					t := strings.ReplaceAll(fmt.Sprintf("%d", m.val), string(str[0]), string(str[3]))
+					p.Log(t)
+				}
+			default:
+				p.Error("not implemented!", str)
+			}
+		} else {
+			if m.val == 0 {
+				m.val, _ = strconv.Atoi(str)
+			} else {
+				newint, _ := strconv.Atoi(str)
+				m.val = m.val*10 + newint
+			}
+		}
+	}
+}
+
+func (m *Microwave) reset() {
+	m.val = 0
+}
 func main() {
 	// "[0-5]{1-6}",
-	// all := []string{[oct] [bksp] [0->2] [*7] [9] [/2] [8] [1->9] [*5]}
+	all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
 	// price := 0
-	for k := range choose([]int{1, 2, 3, 4}, 2) {
-		p.Log(k)
+	nums := make([]int, 0)
+	M := Microwave{val: 0}
+	for prog := range chooseUpto(all, 3) {
+		M.reset()
+		p.Warn(prog, all)
+		for _, inst := range prog {
+			M.eval(inst)
+		}
+		nums = append(nums, M.val)
 	}
-	p.Warn("asd")
-	for k := range chooseUpto([]int{1, 2, 3, 4}, 2) {
-		p.Log(k)
-	}
+	p.Log(nums, uniq(nums))
 	// text, _ := os.ReadFile("./input")
 	// for target := range strings.SplitSeq(string(text), "\n") {
 	// 	if len(target) == 0 {
@@ -54,7 +98,7 @@ func main() {
 // 	panic(err)
 // }
 // for _, dir := range dirs {
-// 	files, err := os.ReadDir("./inputs/" + dir.Name())
+// 	files, err := os.ReadDir("./inputs/"+ dir.Name())
 // 	if err != nil {
 // 		panic(err)
 // 	}
@@ -63,7 +107,7 @@ func main() {
 // 		panic(err)
 // 	}
 // 	for _, file := range files {
-// 		fp := "./inputs/" + dir.Name() + "/" + file.Name()
+// 		fp := "./inputs/"+ dir.Name() + "/"+ file.Name()
 
 //			if sq := squareCount(fp); sq != targetCount {
 //				p.Error(fp, "got", sq, "wanted", targetCount)
@@ -91,6 +135,17 @@ func main() {
 //		}
 //		return x[0:len(y)] == string(newstr)
 //	}
+
+func uniq[T comparable](x []T) []T {
+	newlist := make([]T, 0)
+	for _, thing := range x {
+		if !slices.Contains(newlist, thing) {
+			newlist = append(newlist, thing)
+		}
+	}
+	return newlist
+}
+
 func chooseUpto[T any](x []T, count int) iter.Seq[[]T] {
 	return func(yield func([]T) bool) {
 		for i := range count {
@@ -110,13 +165,13 @@ func choose[T any](x []T, count int) iter.Seq[[]T] {
 
 			for _, v := range x {
 				arr[i] = v
-				if !yield(arr) {
-					return false
-				}
 				if i+1 < count {
 					if !visit(i + 1) {
 						return false
 					}
+				}
+				if !yield(arr) {
+					return false
 				}
 			}
 			return true
