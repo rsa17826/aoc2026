@@ -6,7 +6,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	pp "github.com/rsa17826/gopp"
 )
@@ -74,12 +73,13 @@ func (m *Microwave) reset() {
 func main() {
 	// "[0-5]{1-6}",
 	// all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
-	// price := 0
+	total := 0
 	p.Log(strconv.Atoi(strconv.FormatInt(int64(9), 8)))
 	nums := make([]int, 0)
 	var i int
 	var test func(Microwave)
 	test = func(M Microwave) {
+		// all := []string{"*7", "9"}
 		all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
 		for len(all) != 0 {
 			for i = 0; i < len(all); i++ {
@@ -89,19 +89,19 @@ func main() {
 					i--
 					continue
 				}
-				p.Log(inst, M.val)
-				time.Sleep(100 * time.Millisecond)
+				// p.Log(inst, M.val)
+				// time.Sleep(100 * time.Millisecond)
 				test(Microwave{val: M.val})
-				nums = append(nums, M.val)
+				if !slices.Contains(nums, M.val) {
+					nums = append(nums, M.val)
+					total += M.val
+					p.Log(total)
+				}
 			}
 		}
 	}
 	test(Microwave{})
-	ii := 0
-	for _, i := range uniq(nums) {
-		ii += i
-	}
-	p.Success(ii)
+	p.Success(total)
 	// text, _ := os.ReadFile("./input")
 	// for target := range strings.SplitSeq(string(text), "\n") {
 	// 	if len(target) == 0 {
