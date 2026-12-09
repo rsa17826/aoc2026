@@ -72,41 +72,41 @@ func (m *Microwave) reset() {
 
 func main() {
 	// "[0-5]{1-6}",
-	// all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
+	// all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
 	total := 0
-	p.Log(strconv.Atoi(strconv.FormatInt(int64(9), 8)))
 	nums := make([]int, 0)
 	var i int
 	var test func(Microwave)
 	test = func(M Microwave) {
-		foundAMatch := true
-		for {
-			if !foundAMatch {
-				break
-			}
-			// all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
-			all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
+		all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
+		// all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
 
-			foundAMatch = false
-			for i = 0; i < len(all); i++ {
-				inst := all[i]
-				lastM := M.val
-				if !M.eval(inst) || slices.Contains(nums, M.val) {
-					all = slices.Delete(all, i, i+1)
-					i--
-					M.val = lastM
-					continue
-				}
-				foundAMatch = true
-				nums = append(nums, M.val)
-				total += M.val
-				p.Log(total)
-				test(M)
+		il := 0
+		for i = 0; i < len(all); i++ {
+			inst := all[i]
+			lastM := M.val
+			if !M.eval(inst) || slices.Contains(nums, M.val) {
+				all = slices.Delete(all, i, i+1)
+				i--
+				M.val = lastM
+				continue
 			}
+			nums = append(nums, M.val)
+			total += M.val
+			il += 1
+			p.Log(M.val, il)
+			test(M)
+			all = []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
+			// all = []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+			i = 0
 		}
 	}
 	test(Microwave{})
-	p.Success(total, 35332647, total-35332647)
+	ll := 0
+	for _, i := range nums {
+		ll += i
+	}
+	p.Success(total, 35332647, total-35332647, ll == total)
 	// text, _ := os.ReadFile("./input")
 	// for target := range strings.SplitSeq(string(text), "\n") {
 	// 	if len(target) == 0 {
