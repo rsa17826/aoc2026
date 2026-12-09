@@ -76,32 +76,27 @@ func main() {
 	total := 0
 	nums := make([]int, 0)
 	var i int
-	var test func(Microwave)
-	test = func(M Microwave) {
+	var test func(Microwave, []string)
+	test = func(M Microwave, pc []string) {
 		all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
 		// all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
 
-		il := 0
 		for i = 0; i < len(all); i++ {
 			inst := all[i]
 			lastM := M.val
 			if !M.eval(inst) || slices.Contains(nums, M.val) {
-				all = slices.Delete(all, i, i+1)
-				i--
 				M.val = lastM
 				continue
 			}
 			nums = append(nums, M.val)
+			pc = append(pc, inst)
 			total += M.val
-			il += 1
-			p.Log(M.val, il)
-			test(M)
-			all = []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
-			// all = []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+			// p.Log(M.val, pc)
+			test(M, pc)
 			i = 0
 		}
 	}
-	test(Microwave{})
+	test(Microwave{}, []string{})
 	ll := 0
 	for _, i := range nums {
 		ll += i
