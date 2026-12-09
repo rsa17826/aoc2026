@@ -17,7 +17,6 @@ type Microwave struct {
 }
 
 func (m *Microwave) eval(str string) bool {
-	p.Log(str)
 	switch str[0] {
 	case 'o':
 		newint, _ := strconv.Atoi(strconv.FormatInt(int64(m.val), 8))
@@ -40,7 +39,7 @@ func (m *Microwave) eval(str string) bool {
 						return false
 					}
 					t := strings.ReplaceAll(s, string(str[0]), string(str[3]))
-					p.Log(t)
+					m.val, _ = strconv.Atoi(t)
 				}
 			default:
 				p.Error("not implemented!", str)
@@ -55,7 +54,7 @@ func (m *Microwave) eval(str string) bool {
 		}
 		return m.val != 0
 	}
-	return false
+	return m.val != 0
 }
 
 func (m *Microwave) reset() {
@@ -63,30 +62,32 @@ func (m *Microwave) reset() {
 }
 func main() {
 	// "[0-5]{1-6}",
-	// all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
-	all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
+	all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+	// all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
 	// price := 0
+	p.Log(strconv.Atoi(strconv.FormatInt(int64(9), 8)))
 	nums := make([]int, 0)
 	M := Microwave{val: 0}
 	for prog := range chooseUpto(all, 3) {
-		if prog[0] == "bksp" || prog[0][0] == '*' || prog[0][0] == '/' || prog[0][0] == '+' {
-			continue
-		}
+		// if prog[0] == "oct" || prog[0] == "bksp" || prog[0][0] == '*' || prog[0][0] == '/' || prog[0][0] == '+' {
+		// 	continue
+		// }
 		M.reset()
-		p.Warn(prog, all)
+		p.Warn(prog)
 		for _, inst := range prog {
 			if !M.eval(inst) {
 				continue
 			}
 			p.Log(inst, M.val)
 		}
+		p.Plainest(M.val, ": ["+strings.Join(prog, "][")+"]")
 		nums = append(nums, M.val)
 	}
 	ii := 0
 	for _, i := range uniq(nums) {
 		ii += i
 	}
-	p.Log(nums, uniq(nums), ii)
+	p.Success(ii)
 	// text, _ := os.ReadFile("./input")
 	// for target := range strings.SplitSeq(string(text), "\n") {
 	// 	if len(target) == 0 {
