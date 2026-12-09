@@ -79,17 +79,13 @@ func main() {
 	var i int
 	var test func(Microwave)
 	test = func(M Microwave) {
-		// all := []string{"*7", "9"}
-		// all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
-		all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
-
 		foundAMatch := true
 		for {
 			if !foundAMatch {
 				break
 			}
-			// all = []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
-			all = []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
+			// all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+			all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
 
 			foundAMatch = false
 			for i = 0; i < len(all); i++ {
@@ -102,12 +98,10 @@ func main() {
 					continue
 				}
 				foundAMatch = true
-				// p.Log(inst, M.val)
-				// time.Sleep(10 * time.Millisecond)
 				nums = append(nums, M.val)
 				total += M.val
 				p.Log(total)
-				test(Microwave{val: M.val})
+				test(M)
 			}
 		}
 	}
