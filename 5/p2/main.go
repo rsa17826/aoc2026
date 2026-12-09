@@ -80,13 +80,17 @@ func main() {
 	var test func(Microwave)
 	test = func(M Microwave) {
 		// all := []string{"*7", "9"}
-		all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+		// all := []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+		all := []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
+
 		foundAMatch := true
 		for {
 			if !foundAMatch {
 				break
 			}
-			all = []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+			// all = []string{"oct", "bksp", "0->2", "*7", "9", "/2", "8", "1->9", "*5"}
+			all = []string{"9", "*9", "/2", "1->9", "oct", "bksp"}
+
 			foundAMatch = false
 			for i = 0; i < len(all); i++ {
 				inst := all[i]
@@ -108,7 +112,7 @@ func main() {
 		}
 	}
 	test(Microwave{})
-	p.Success(total)
+	p.Success(total, 35332647, total-35332647)
 	// text, _ := os.ReadFile("./input")
 	// for target := range strings.SplitSeq(string(text), "\n") {
 	// 	if len(target) == 0 {
